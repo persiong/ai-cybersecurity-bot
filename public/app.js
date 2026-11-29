@@ -4,7 +4,7 @@ const staticPage = document.documentElement.dataset.staticPage;
 const page = staticPage ?? location.pathname;
 const nav = document.querySelector('#site-nav');
 const menu = document.querySelector('.menu-toggle');
-const compactNav = matchMedia('(max-width: 880px)');
+const compactNav = matchMedia('(max-width: 960px)');
 nav.querySelectorAll('a').forEach(a => {
  const href = a.getAttribute('href');
  const route = staticPage ? '/' + href.slice(2).replace(/\/$/, '') : href;
@@ -75,6 +75,28 @@ if (page === '/') {
  <a href="/practice"><strong>Тренажёр по фишингу</strong><span>Разберите три учебных письма и проверьте свои догадки</span></a>
  <a href="/stats"><strong>Статистика теста</strong><span>Баллы, средний результат и история прохождений</span></a>
  </div></section>`;
+}
+if (page === '/about') {
+ document.title = 'Об авторе | КиберЩит';
+ app.innerHTML = `<header class="author-intro">
+ <div class="author-copy">
+  <h1>Хлынов Матвей Станиславович</h1>
+  <p>Автор учебного проекта «КиберЩит»</p>
+ </div>
+ <div class="author-art" aria-hidden="true">
+  <div class="author-chip"><span>ХМС</span></div>
+ </div>
+ </header>
+ <section class="author-project">
+  <h2>О проекте</h2>
+  <div>
+   <p>«КиберЩит» помогает разобраться, как распространяются компьютерные вирусы, как распознать фишинг и что делать при заражении устройства. Чат-бот отвечает на вопросы по учебным материалам, а тренажёр предлагает найти признаки фишинга в письмах.</p>
+   <div class="actions">
+    <a class="button" href="/learn">Открыть материалы</a>
+    <a class="button secondary" href="/practice">Попробовать тренажёр</a>
+   </div>
+  </div>
+ </section>`;
 }
 if (page === '/practice') {
  app.innerHTML = heading('Тренажёр по фишингу','Выберите подозрительные фрагменты в каждом из трёх учебных писем.') + `<div class="workspace">
@@ -217,23 +239,44 @@ if (page === '/quiz') {
  function question() {
   const i = answers.length;
   const [label, options] = quiz[i];
-  panel.innerHTML = `<div class="progress-label">Вопрос ${i+1} из ${quiz.length}</div><progress value="${i+1}" max="${quiz.length}"></progress><h2 tabindex="-1">${label}</h2><div class="options">${options.map((option,index)=>`<button data-index="${index}"><span>${['А','Б','В'][index]}</span>${option}</button>`).join('')}</div>`;
-  if(i) panel.querySelector('h2').focus();
-  panel.querySelectorAll('button').forEach(button => button.onclick = () => {
-   answers.push(Number(button.dataset.index));
+  panel.innerHTML = `<div id="quiz-progress" class="progress-label">Вопрос ${i+1} из ${quiz.length}</div><progress aria-labelledby="quiz-progress" value="${i+1}" max="${quiz.length}"></progress>
+  <div class="quiz-question"><h2 id="quiz-question" tabindex="-1">${label}</h2><div class="options" role="group" aria-labelledby="quiz-question">${options.map((option,index)=>`<button type="button" data-index="${index}" aria-pressed="false"><span class="option-letter" aria-hidden="true">${['А','Б','В'][index]}</span><span class="option-text">${option}</span><span class="option-check" aria-hidden="true">✓</span></button>`).join('')}</div></div>
+  <div class="quiz-controls"><p role="status">Выберите один вариант</p><button type="button" class="button" disabled>${i + 1 === quiz.length ? 'Показать результат' : 'Следующий вопрос'}</button></div>`;
+  const buttons = panel.querySelectorAll('[data-index]');
+  const status = panel.querySelector('[role="status"]');
+  const next = panel.querySelector('.quiz-controls button');
+  let selected;
+  if (i) panel.querySelector('h2').focus();
+  buttons.forEach(button => button.onclick = () => {
+   if (selected === button) return;
+   selected?.setAttribute('aria-pressed', 'false');
+   selected = button;
+   selected.setAttribute('aria-pressed', 'true');
+   status.textContent = `Выбран ответ ${button.querySelector('.option-letter').textContent}`;
+   next.disabled = false;
+  });
+  next.onclick = () => {
+   if (!selected || next.disabled) return;
+   next.disabled = true;
+   answers.push(Number(selected.dataset.index));
    if (answers.length === quiz.length) finish();
    else question();
-  });
+  };
  }
  async function finish() {
   panel.innerHTML = '<p role="status">Сохраняем результат…</p>';
   try {
    const {score} = await results({id,answers});
-   panel.innerHTML = `<h2>Ваш результат — ${score} из 10</h2><p class="score">${score*10}%</p><p>Уровень знаний — ${level(score)}.</p><div class="actions"><button class="button">Пройти повторно</button><a class="button secondary" href="/stats">Статистика</a></div>`;
-   panel.querySelector('button').onclick = start;
+   panel.innerHTML = `<div class="quiz-result"><h2 tabindex="-1">Ваш результат — ${score} из ${quiz.length}</h2><p class="score">${score*10}%</p><p>Уровень знаний — ${level(score)}.</p><div class="actions"><button class="button">Пройти повторно</button><a class="button secondary" href="/stats">Статистика</a></div></div>`;
+   panel.querySelector('h2').focus();
+   panel.querySelector('button').onclick = () => {
+    start();
+    panel.querySelector('h2').focus();
+   };
   } catch {
    panel.innerHTML = '<p role="alert">Не удалось сохранить результат. Повторите попытку.</p><button class="button">Сохранить снова</button>';
    panel.querySelector('button').onclick = finish;
+   panel.querySelector('button').focus();
   }
  }
  start();

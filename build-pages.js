@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const output = 'dist/pages';
-const routes = ['/', '/learn', '/chat', '/protect', '/practice', '/quiz', '/stats'];
+const routes = ['/', '/learn', '/chat', '/protect', '/practice', '/quiz', '/stats', '/about'];
 const files = ['style.css', 'app.js', 'content.js', 'logo.svg'];
 const templateSource = readFileSync('public/index.html', 'utf8');
 const assets = new Map(files.map(file => [file, readFileSync(join('public', file), 'utf8')]));

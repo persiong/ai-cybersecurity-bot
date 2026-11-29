@@ -1,5 +1,5 @@
 import { quiz } from './public/content.js';
-const pages = new Set(['/','/learn','/chat','/protect','/quiz','/stats','/practice']);
+const pages = new Set(['/','/learn','/chat','/protect','/quiz','/stats','/practice','/about']);
 const types = {'index.html':'text/html', 'style.css':'text/css','app.js':'text/javascript','content.js':'text/javascript','logo.svg':'image/svg+xml'};
 export async function handle(request, db, assets) {
  const { pathname } = new URL(request.url);

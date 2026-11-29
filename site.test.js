@@ -37,7 +37,7 @@ test('Pages, quiz scoring, retries and persistence across restart', async () => 
  let server;
  try {
   server = await start();
-  for (const page of ['/','/chat','/learn','/protect','/stats','/quiz','/practice','/style.css','/app.js','/content.js']) {
+  for (const page of ['/','/chat','/learn','/protect','/stats','/quiz','/practice','/about','/style.css','/app.js','/content.js']) {
    assert.equal((await fetch(root + page)).status, 200, page);
   }
   const submit = async data => fetch(root + '/api/results', {method:'POST',body:JSON.stringify(data)});
