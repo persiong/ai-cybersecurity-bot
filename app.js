@@ -1,4 +1,4 @@
-import { chatPrompts, lessons, phishingCases, tips, quiz, reply } from './content.js';
+import { chatPrompts, lessons, phishingCases, tips, quiz, reply } from './content.js?v=5eaf717bd56e';
 const app = document.querySelector('#app');
 const staticPage = document.documentElement.dataset.staticPage;
 const page = staticPage ?? location.pathname;
@@ -68,7 +68,7 @@ if (page === '/') {
  app.innerHTML = `<section class="home-intro">
  <div class="home-copy"><h1>Цифровая безопасность</h1><p>Разберитесь, как работают компьютерные вирусы, как заметить заражение и что делать, если устройство под угрозой.</p>
  <div class="actions"><a class="button" href="./learn/">Открыть материалы</a><a class="button secondary" href="./chat/">Спросить бота</a><a class="text-link" href="./quiz/">Пройти тест</a></div></div>
- <div class="shield-art" aria-hidden="true"><div class="shield-rings"><img src="./logo.svg" alt="" width="132" height="132"></div></div>
+ <div class="shield-art" aria-hidden="true"><div class="shield-rings"><img src="./logo.svg?v=5eaf717bd56e" alt="" width="132" height="132"></div></div>
  </section>
  <section class="directory" aria-label="Практика и защита"><h2>Практика и защита</h2><div class="directory-list">
  <a href="./protect/#incident"><strong>Что делать при заражении</strong><span>Первые действия и инструкция по восстановлению</span></a>
@@ -176,7 +176,7 @@ if (page === '/protect') {
 }
 if (page === '/chat') {
  app.innerHTML = heading('Чат-бот КиберЩит','Задайте вопрос о вирусах, фишинге, безопасности аккаунта или восстановлении данных.') + `<div class="workspace chat-workspace">
- <section class="chat"><div class="chat-title"><img src="./logo.svg" width="32" height="32" alt=""><h2>Переписка</h2></div><div class="messages" role="log" aria-label="Переписка"></div>
+ <section class="chat"><div class="chat-title"><img src="./logo.svg?v=5eaf717bd56e" width="32" height="32" alt=""><h2>Переписка</h2></div><div class="messages" role="log" aria-label="Переписка"></div>
  <form><input aria-label="Ваш вопрос" placeholder="Напишите вопрос…" required maxlength="500"><button class="button">Отправить</button></form></section>
  <aside class="side-panel chat-suggestions"><h2>О чём спросить?</h2><div class="prompt-groups">${chatPrompts.map(([title, questions], i) => `<details${i === 0 ? ' open' : ''}><summary>${title}</summary><div class="prompts">${questions.map(question => `<button type="button">${question}</button>`).join('')}</div></details>`).join('')}</div><a class="text-link" href="./learn/">Учебные материалы</a></aside></div>`;
  const log = app.querySelector('.messages');
